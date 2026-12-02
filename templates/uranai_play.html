@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>占い結果</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='uranai.css') }}">
+</head>
+<body>
+  <main class="uranai-card">
+    <h1>占い結果</h1>
+    <p class="meta">名前: {{ name }} ／ 生年月日: {{ birthday }}</p>
+    <p class="rank-badge">運勢ランク: {{ uranai_rank }} / 5</p>
+    <p class="result-message {% if is_error %}is-error{% endif %}">{{ result_message }}</p>
+    <button type="button" class="back-btn" onclick="window.history.back(); return false;">戻る</button>
+  </main>
+</body>
+</html>

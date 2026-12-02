@@ -1,7 +1,19 @@
+from datetime import datetime
 from flask import Flask, request, render_template
 import random # ランダムデータ作成のためのライブラリ
 
 app = Flask(__name__)
+
+URANAI_MESSAGES = {
+    5: "最高の一日になります！何事もうまくいくでしょう。",
+    4: "良いことがありそうです。積極的に行動しましょう。",
+    3: "平穏な一日です。いつも通りのペースを大切に。",
+    2: "少し注意が必要な日です。忘れ物に気をつけましょう。",
+    1: "今日は無理をせず、ゆっくり休むのが吉です。",
+}
+
+RESULTS_TABLE = [5, 1, 3, 2, 4]
+
 
 # 1. プロジェクトのトップ（じゃんけんアプリや、課題のアプリへのリンクを配置するだけ）
 @app.route('/')
@@ -86,6 +98,59 @@ def janken_play():
                            hand=hand,
                            cpu=cpu,
                            is_win=is_win)
+
+
+# 4. 占いアプリの入力フォーム
+@app.route('/uranai')
+def uranai():
+    return render_template('uranai_form.html')
+
+
+# 5. 占いデータ送信先と占い結果表示画面
+@app.route('/uranai/play', methods=["POST"])
+def uranai_play():
+    birthday_str = request.form.get("birthday", "").strip()
+    name = request.form.get("name", "").strip()
+
+    # 生年月日または名前が未入力（空白のみ含む）の場合は入力不備
+    if not birthday_str or not name:
+        return render_template(
+            'uranai_play.html',
+            name=name or "未入力",
+            birthday=birthday_str or "未入力",
+            uranai_rank=1,
+            result_message="入力不備で占えませんでした",
+            is_error=True,
+        )
+
+    # yyyy-MM-dd 形式として解釈できない場合は入力不備
+    try:
+        birth_date = datetime.strptime(birthday_str, "%Y-%m-%d")
+    except ValueError:
+        return render_template(
+            'uranai_play.html',
+            name=name,
+            birthday=birthday_str,
+            uranai_rank=1,
+            result_message="入力不備で占えませんでした",
+            is_error=True,
+        )
+
+    today_int = int(datetime.now().strftime("%Y%m%d"))
+    birth_int = int(birth_date.strftime("%Y%m%d"))
+    diff = abs(today_int - birth_int)
+    index = (diff * len(name)) % 5
+    uranai_rank = RESULTS_TABLE[index]
+    result_message = URANAI_MESSAGES[uranai_rank]
+
+    return render_template(
+        'uranai_play.html',
+        name=name,
+        birthday=birthday_str,
+        uranai_rank=uranai_rank,
+        result_message=result_message,
+        is_error=False,
+    )
 
 
 if __name__ == '__main__':
