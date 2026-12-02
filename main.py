@@ -30,8 +30,26 @@ def janken_play():
     # <input type="radio" id="hand_paper" value="paper" name="hand">
     hand = request.form.get("hand", None)
 
-    # リストの中からランダムに選ぶ
-    cpu = random.choice(["rock", "scissor", "paper"])
+    # 接待モードの判定（チェックされているときだけ値が入る）
+    is_settai = bool(request.form.get("is_settai"))
+
+    if is_settai:
+        # 未選択ならグー（rock）扱い
+        if hand is None:
+            hand = "rock"
+
+        # プレイヤーの手に対してCPUが必ず負ける手を設定
+        if hand == "rock":
+            cpu = "scissor"
+        elif hand == "scissor":
+            cpu = "paper"
+        elif hand == "paper":
+            cpu = "rock"
+        else:
+            cpu = "scissor"
+    else:
+        # リストの中からランダムに選ぶ
+        cpu = random.choice(["rock", "scissor", "paper"])
 
     # じゃんけん処理
     if hand == cpu:
